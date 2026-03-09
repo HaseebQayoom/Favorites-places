@@ -1,7 +1,9 @@
 import 'dart:io';
 
+import 'package:favorite_places/models/place.dart';
 import 'package:favorite_places/providers/user_places_provider.dart';
 import 'package:favorite_places/widgets/image_input.dart';
+import 'package:favorite_places/widgets/location_input.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -17,26 +19,36 @@ class AddPlaceScreen extends ConsumerStatefulWidget {
 class _AddPlaceScreenState extends ConsumerState<AddPlaceScreen> {
   final _titleController = TextEditingController();
   File? _selectedImage;
+  // PlaceLocation? _selectedLocation;
 
   void _savedPlace() {
     final enteredTitle = _titleController.text;
 
-    if (enteredTitle == null || enteredTitle.isEmpty || _selectedImage == null) {
+    if (enteredTitle.isEmpty || _selectedImage == null
+    // || _selectedLocation == null
+    ) {
       showDialog(
-          context: context,
-          builder: (ctx) => AlertDialog(
-                title: const Text('Invalid input'),
-                content: const Text('Please make sure you entered a title.'),
-                actions: [
-                  TextButton(
-                    onPressed: () => Navigator.of(context).pop(ctx),
-                    child: const Text('Okay'),
-                  ),
-                ],
-              ));
+        context: context,
+        builder: (ctx) => AlertDialog(
+          title: const Text('Invalid input'),
+          content: const Text('Please make sure you entered a title.'),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(ctx),
+              child: const Text('Okay'),
+            ),
+          ],
+        ),
+      );
       return;
     }
-    ref.read(userPlacesProvider.notifier).addPlace(enteredTitle, _selectedImage!);
+    ref
+        .read(userPlacesProvider.notifier)
+        .addPlace(
+          enteredTitle,
+          _selectedImage!,
+          //  _selectedLocation!
+        );
     Navigator.of(context).pop();
   }
 
@@ -49,17 +61,13 @@ class _AddPlaceScreenState extends ConsumerState<AddPlaceScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Add new Places'),
-      ),
+      appBar: AppBar(title: const Text('Add new Places')),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(12),
         child: Column(
           children: [
             TextField(
-              decoration: const InputDecoration(
-                labelText: 'Title',
-              ),
+              decoration: const InputDecoration(labelText: 'Title'),
 
               controller:
                   _titleController, //onChanged can also be used for manully changing it with the help of changing of variable.
@@ -70,11 +78,18 @@ class _AddPlaceScreenState extends ConsumerState<AddPlaceScreen> {
                 _selectedImage = image;
               },
             ),
-            const SizedBox(height: 16), 
+            const SizedBox(height: 16),
+            // LocationInput(
+            //   onSelectLocation: (location) {
+            //     // _selectedLocation = location;
+            //   },
+            // ),
+            const SizedBox(height: 16),
             ElevatedButton.icon(
-                onPressed: _savedPlace,
-                icon: const Icon(Icons.add),
-                label: const Text('Add place'))
+              onPressed: _savedPlace,
+              icon: const Icon(Icons.add),
+              label: const Text('Add place'),
+            ),
           ],
         ),
       ),
